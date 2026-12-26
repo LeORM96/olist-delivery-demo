@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Olist · Delivery Performance</title>
+  <link rel="stylesheet" href="./app.css">
+  <script src="./aggregate.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#overview">Skip to analytics</a>
+  <aside class="rail">
+    <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true">o.</span><span>olist<span class="brand-sub">DELIVERY INTELLIGENCE</span></span></a>
+    <p class="nav-title">WORKSPACE</p>
+    <nav aria-label="Dashboard navigation">
+      <a href="#overview" class="nav-link"><span aria-hidden="true">▦</span> Overview</a>
+      <a href="#trends" class="nav-link"><span aria-hidden="true">↗</span> Delivery trends</a>
+      <a href="#regions" class="nav-link"><span aria-hidden="true">◎</span> Destination regions</a>
+      <a href="#sellers" class="nav-link"><span aria-hidden="true">⊞</span> Seller involvement</a>
+      <a href="#methodology" class="nav-link"><span aria-hidden="true">ⓘ</span> Methodology</a>
+    </nav>
+    <div class="rail-note"><span class="status-dot"></span> ANALYTICS WORKSPACE<br><small>Order-grain decision support</small></div>
+  </aside>
+  <main>
+    <header class="topbar"><p>Analytics <span aria-hidden="true">/</span> Fulfillment</p><button type="button" id="theme" class="theme" aria-label="Switch to dark mode" title="Switch theme">☾</button></header>
+    <section id="overview" aria-labelledby="page-title">
+      <div class="page-heading"><div><p class="eyebrow">FULFILLMENT PERFORMANCE</p><h1 id="page-title">Delivery overview</h1><p class="muted">Monitor delivery outcomes and identify opportunities for deeper investigation.</p></div><span id="source" class="source-badge">Checking source…</span></div>
+      <div class="source-note" id="source-note" role="status">Loading analytics metadata…</div>
+      <form class="filters" id="filters" aria-label="Filter analytics">
+        <label>From month<select id="from" name="month_from"><option value="">All months</option></select></label>
+        <label>To month<select id="to" name="month_to"><option value="">All months</option></select></label>
+        <label>Destination state<select id="state" name="state"><option value="">All states</option></select></label>
+        <button class="primary" type="submit">Apply filters</button><button class="secondary" id="reset" type="button">Reset</button>
+      </form>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <div id="results" aria-busy="true">
+        <div class="kpis">
+          <article class="kpi"><span class="kpi-icon" aria-hidden="true">▦</span><p>Total orders</p><strong id="total">—</strong><small id="delivered">All order statuses</small></article>
+          <article class="kpi"><span class="kpi-icon green" aria-hidden="true">✓</span><p>On-time rate</p><strong id="on-time">—</strong><small id="on-time-detail">Of eligible deliveries</small></article>
+          <article class="kpi"><span class="kpi-icon amber" aria-hidden="true">!</span><p>Late delivery rate</p><strong id="late">—</strong><small id="late-detail">Of eligible deliveries</small></article>
+          <article class="kpi"><span class="kpi-icon blue" aria-hidden="true">◷</span><p>Average delay</p><strong id="delay">—</strong><small>Among late orders only</small></article>
+        </div>
+        <section class="analytics-grid" id="trends" aria-label="Delivery trend and date coverage">
+          <article class="panel trend-panel">
+            <div class="panel-head"><div><p class="eyebrow">TIME SERIES</p><h2>Delivery reliability</h2><p class="muted" id="trend-caption">Monthly performance by purchase month</p></div><label class="chart-select"><span class="sr-only">Chart metric</span><select id="metric"><option value="on_time_pct">On-time rate</option><option value="late_pct">Late rate</option><option value="total_orders">Order volume</option></select></label></div>
+            <div id="chart" class="chart" aria-live="polite"></div>
+            <details class="table-details"><summary>View monthly data</summary><div class="table-scroll"><table><thead><tr><th>Month</th><th>Total</th><th>Eligible</th><th>On-time rate</th><th>Late rate</th></tr></thead><tbody id="months-body"></tbody></table></div></details>
+          </article>
+          <article class="panel coverage-panel">
+            <div class="panel-head"><div><p class="eyebrow">DATA QUALITY</p><h2>Eligibility &amp; outcomes</h2><p class="muted">One order, one outcome</p></div></div>
+            <div id="coverage-ring" class="coverage-ring"></div>
+            <div id="coverage-rows" class="coverage-rows"></div>
+            <p class="panel-note">Rates exclude non-delivered orders and deliveries missing actual or promised dates.</p>
+          </article>
+        </section>
+        <section class="analytics-grid lower" aria-label="Region and seller comparisons">
+          <article class="panel" id="regions">
+            <div class="panel-head"><div><p class="eyebrow">REGIONAL PERFORMANCE</p><h2>Delivery by destination</h2><p class="muted">Compare late rates and eligible order counts by state.</p></div></div>
+            <div id="region-chart" class="region-chart"></div>
+            <p class="panel-note">Destination state is a customer-region proxy. Select a row to filter the dashboard.</p>
+          </article>
+          <article class="panel" id="sellers">
+            <div class="panel-head"><div><p class="eyebrow">SELLER INVOLVEMENT</p><h2>Seller order comparison</h2><p class="muted">Late orders involving a seller, not caused by them.</p></div></div>
+            <div class="table-tools"><label><span class="sr-only">Search anonymous seller label</span><input id="seller-search" type="search" placeholder="Find seller label…"></label><label>Minimum eligible<select id="seller-min"><option value="0">Any</option><option value="5">5</option><option value="20">20</option><option value="50">50</option></select></label><label>Sort by<select id="seller-sort"><option value="eligible_orders">Eligible orders</option><option value="late_pct">Late rate</option><option value="late_orders">Late orders</option></select></label></div>
+            <div class="table-scroll"><table class="seller-table"><thead><tr><th>Seller</th><th>Eligible</th><th>Late</th><th>Late rate</th></tr></thead><tbody id="sellers-body"></tbody></table></div>
+            <div class="pager"><span id="page-info" aria-live="polite"></span><div><button id="prev" class="secondary" aria-label="Previous seller page">‹</button><button id="next" class="secondary" aria-label="Next seller page">›</button></div></div>
+            <p class="panel-note">Anonymous seller labels replace source identifiers. A multi-seller order counts once per involved seller; do not add seller counts to obtain overall totals.</p>
+          </article>
+        </section>
+      </div>
+      <section class="panel method" id="methodology" aria-labelledby="method-title">
+        <div><p class="eyebrow">MODEL &amp; DEFINITIONS</p><h2 id="method-title">How the numbers are calculated</h2></div>
+        <div class="definitions"><div><h3>Calendar-day rule</h3><p>A delivery is late only if its actual calendar date falls after the promised calendar date.</p></div><div><h3>Eligible denominator</h3><p>Delivered orders with both dates. Missing rates are shown as unavailable, not zero.</p></div><div><h3>Distinct order grain</h3><p>Each order is counted once overall and once per involved seller in seller comparisons.</p></div></div>
+        <p class="panel-note">Dataset reference: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce" target="_blank" rel="noopener noreferrer">Brazilian E-Commerce Public Dataset by Olist</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC-SA 4.0</a> · Noncommercial educational portfolio analysis. Adapted into additive month/state/seller cells; seller IDs replaced with anonymous labels. Raw data is not distributed. Independent project, not endorsed by Olist.</p>
+      </section>
+    </section>
+    <footer>Delivery Intelligence <span>·</span> Public, read-only aggregate analytics</footer>
+  </main>
+</body>
+</html>
